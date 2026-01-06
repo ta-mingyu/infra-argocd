@@ -1,0 +1,11 @@
+apiVersion: v2
+name: argocd-wrapper
+description: A wrapper Helm chart for deploying ArgoCD
+type: application
+version: 0.1.0
+appVersion: "v3.2.3" # ArgoCD version targeted
+
+dependencies:
+  - name: argo-cd
+    version: "9.2.4" # Check for latest stable version compatible with desired ArgoCD version
+    repository: "https://argoproj.github.io/argo-helm"
