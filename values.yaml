@@ -87,7 +87,8 @@ argocd-image-updater:
         echo "$GIT_TOKEN"
         
   # 환경 변수 설정 (Secret에서 값 주입 및 ArgoCD 연결 설정)
-  env:
+  # [수정] 공식 차트의 키 이름은 'extraEnv' 입니다. 'env'는 무시됩니다.
+  extraEnv:
     - name: GIT_TOKEN
       valueFrom:
         secretKeyRef:
