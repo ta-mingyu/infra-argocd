@@ -64,11 +64,33 @@ argocd-image-updater:
   config:
     registries:
       - name: harbor
-        prefix: 10.175.232.21:31030
-        api_url: https://10.175.232.21:31030
+        prefix: "10.175.232.21:31030"
+        # api_url: "https://10.175.232.21:31030" # prefix가 있으면 자동 유추됩니다. insecure 적용을 위해 제거 권장.
         insecure: true
-        credentials: secret:argocd/argocd-image-updater-secret:harbor-creds # 네임스페이스 명시 확인
+        credentials: secret:argocd/argocd-image-updater-secret:harbor-creds
         default: true
+  # Git 자격 증명 설정
+  authScripts:
+    enabled: true
+    scripts:
+      git-ask-pass.sh: |
+        #!/bin/sh
+        echo "$GIT_TOKEN"
+        
+  extraEnv:
+    - name: GIT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: argocd-image-updater-secret
+          key: git-token
+  
+  # 실행 인자 설정 (중요: K8s 모드 사용 및 네임스페이스 명시)
+  extraArgs:
+    - --registries-conf-path=/app/config/registries.conf
+    - --git-commit-user=deployer
+    - --git-commit-email=deployer@niceinfra.co.kr
+    - --loglevel=debug
+    - --argocd-namespace=argocd
 
   # 2. [신규] ImageUpdater CRD 생성 설정 (templates/image-updater-cr.yaml에서 사용)
   # 이 설정을 통해 'Annotation' 없이 중앙에서 이미지 업데이트 규칙을 관리합니다.
@@ -98,27 +120,4 @@ imageUpdaterConfig:
       updateStrategy: digest
       imageNameKey: svc-user.image.repository
       imageTagKey: svc-user.image.tag
-
-argocd-image-updater:
-  # Git 자격 증명 설정
-  authScripts:
-    enabled: true
-    scripts:
-      git-ask-pass.sh: |
-        #!/bin/sh
-        echo "$GIT_TOKEN"
-        
-  extraEnv:
-    - name: GIT_TOKEN
-      valueFrom:
-        secretKeyRef:
-          name: argocd-image-updater-secret
-          key: git-token
   
-  # 실행 인자 설정 (중요: K8s 모드 사용 및 네임스페이스 명시)
-  extraArgs:
-    - --registries-conf-path=/app/config/registries.conf
-    - --git-commit-user=deployer
-    - --git-commit-email=deployer@niceinfra.co.kr
-    - --loglevel=debug
-    - --argocd-namespace=argocd
