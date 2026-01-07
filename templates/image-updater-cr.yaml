@@ -15,7 +15,9 @@ spec:
         {{- range .Values.imageUpdaterConfig.managedImages }}
         - imageName: {{ .name | quote }}
           alias: {{ .alias | quote }}
-          updateStrategy: {{ .updateStrategy | default "digest" | quote }}
+          # [수정] updateStrategy는 commonUpdateSettings 하위에 위치해야 합니다.
+          commonUpdateSettings:
+            updateStrategy: {{ .updateStrategy | default "digest" | quote }}
           # Helm 값 파일 수정 타겟 지정
           manifestTargets:
             helm:
