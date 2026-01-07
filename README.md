@@ -23,8 +23,7 @@ kubectl delete secret argocd-image-updater-secret -n $ARGOCD_NAMESPACE --ignore-
 # 신규 시크릿 생성
 kubectl create secret generic argocd-image-updater-secret \
   --namespace $ARGOCD_NAMESPACE \
-  --from-literal=username='<HARBOR_USERNAME>' \
-  --from-literal=password='<HARBOR_PASSWORD>' \
+  --from-literal=harbor-creds='<HARBOR_USERNAME>:<HARBOR_PASSWORD>' \
   --from-literal=git-token='<GIT_ACCESS_TOKEN>'
 ```
 
