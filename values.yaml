@@ -14,6 +14,11 @@ argo-cd:
       format: text
       level: info
 
+  # CRD 설치 비활성화 (이미 설치되어 있거나 충돌 시)
+  crds:
+    install: false
+    keep: false
+
   # 서버 컴포넌트 설정
   server:
     replicas: 1
@@ -50,3 +55,48 @@ argo-cd:
   # Repository Server 설정
   repoServer:
     replicas: 1
+
+# ArgoCD Image Updater 설정
+argocd-image-updater:
+  enabled: true
+  
+  # ArgoCD 서버 연결 설정
+  extraArgs:
+    - --registries-conf-path=/app/config/registries.conf # 레지스트리 설정 파일 경로 지정
+    - --git-commit-user=deployer # Git 커밋 사용자 이름
+    - --git-commit-email=deployer@niceinfra.co.kr # Git 커밋 사용자 이메일
+
+  config:
+    # ArgoCD 서버 주소 (Cluster 내부 통신)
+    # argocd-server 서비스 이름이 'argocd-server'이고 같은 네임스페이스인 경우
+    argocd:
+      grpcWeb: true
+      serverAddr: "argocd-server"
+      insecure: true # 내부 통신이므로 insecure 허용 (필요시 TLS 설정 가능)
+      plaintext: true
+  
+    # 레지스트리 설정 (registries.conf 생성)
+    registries:
+      - name: harbor # 레지스트리 이름 (Annotation에서 사용)
+        api_url: "https://10.175.232.21:31030/"
+        prefix: "10.175.232.21:31030"
+        ping: yes
+        insecure: true # [선택] 자체 서명 인증서 사용 시 true
+        credentials: secret:argocd-image-updater-secret:harbor-creds # Secret 참조 (형식: secret:<secret_name>:<key>)
+        default: true
+  
+  # Git 자격 증명 설정 (Write-Back 방식 사용 시 필수)
+  authScripts:
+    enabled: true
+    scripts:
+      git-ask-pass.sh: |
+        #!/bin/sh
+        echo "$GIT_TOKEN"
+        
+  # 환경 변수 설정 (Secret에서 값 주입)
+  env:
+    - name: GIT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: argocd-image-updater-secret
+          key: git-token
