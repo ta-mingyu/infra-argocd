@@ -16,8 +16,8 @@ argo-cd:
 
   # CRD 설치 비활성화 (이미 설치되어 있거나 충돌 시)
   crds:
-    install: false
-    keep: false
+    install: true
+    keep: true
 
   # 서버 컴포넌트 설정
   server:
