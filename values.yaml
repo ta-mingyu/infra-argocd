@@ -60,7 +60,47 @@ argo-cd:
 argocd-image-updater:
   enabled: true
   
-  # Git 자격 증명 설정 (Write-Back 방식 사용 시 필수)
+  # 1. 레지스트리 설정 (ConfigMap 생성용)
+  config:
+    registries:
+      - name: harbor
+        prefix: 10.175.232.21:31030
+        api_url: https://10.175.232.21:31030
+        insecure: true
+        credentials: secret:argocd/argocd-image-updater-secret:harbor-creds # 네임스페이스 명시 확인
+        default: true
+
+  # 2. [신규] ImageUpdater CRD 생성 설정 (templates/image-updater-cr.yaml에서 사용)
+  # 이 설정을 통해 'Annotation' 없이 중앙에서 이미지 업데이트 규칙을 관리합니다.
+imageUpdaterConfig:
+  enabled: true
+  name: edge-client-updater
+  targetAppName: "edge-client" # ArgoCD 상의 App 이름
+  
+  managedImages:
+    # 예시: cm-config 서비스
+    - name: 10.175.232.21:31030/edge-client/cm-config-prod
+      alias: cm-config
+      updateStrategy: digest # 혹은 semver, latest
+      imageNameKey: cm-config.image.repository
+      imageTagKey: cm-config.image.tag
+    
+    # 예시: svc-auth 서비스
+    - name: 10.175.232.21:31030/edge-client/svc-auth-prod
+      alias: svc-auth
+      updateStrategy: digest
+      imageNameKey: svc-auth.image.repository
+      imageTagKey: svc-auth.image.tag
+    
+    # 예시: svc-user 서비스
+    - name: 10.175.232.21:31030/edge-client/svc-user-prod
+      alias: svc-user
+      updateStrategy: digest
+      imageNameKey: svc-user.image.repository
+      imageTagKey: svc-user.image.tag
+
+argocd-image-updater:
+  # Git 자격 증명 설정
   authScripts:
     enabled: true
     scripts:
@@ -68,8 +108,6 @@ argocd-image-updater:
         #!/bin/sh
         echo "$GIT_TOKEN"
         
-  # 환경 변수 설정 (Secret에서 값 주입)
-  # 공식 차트의 키 이름은 'extraEnv'
   extraEnv:
     - name: GIT_TOKEN
       valueFrom:
@@ -83,5 +121,4 @@ argocd-image-updater:
     - --git-commit-user=deployer
     - --git-commit-email=deployer@niceinfra.co.kr
     - --loglevel=debug
-    - --argocd-namespace=argocd # ArgoCD가 설치된 네임스페이스 명시
-    # - --match-application-name=* # 모든 앱 스캔 (기본값이지만 명시 가능)
+    - --argocd-namespace=argocd

@@ -1,0 +1,32 @@
+{{- if .Values.imageUpdaterConfig.enabled }}
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: {{ .Values.imageUpdaterConfig.name | default "auto-image-updater" }}
+  namespace: argocd
+  labels:
+    {{- include "argocd-wrapper.labels" . | nindent 4 }}
+spec:
+  # 1. 대상 ArgoCD Application 선택
+  applicationRefs:
+    - namePattern: {{ .Values.imageUpdaterConfig.targetAppName | quote }}
+      # [수정] images는 applicationRefs의 하위 항목이어야 합니다.
+      images:
+        {{- range .Values.imageUpdaterConfig.managedImages }}
+        - imageName: {{ .name | quote }}
+          alias: {{ .alias | quote }}
+          updateStrategy: {{ .updateStrategy | default "digest" | quote }}
+          # Helm 값 파일 수정 타겟 지정
+          manifestTargets:
+            helm:
+              name: {{ .imageNameKey | quote }}
+              tag: {{ .imageTagKey | quote }}
+        {{- end }}
+  
+  # 2. 감시 대상 네임스페이스
+  namespace: argocd
+
+  # 3. Write-Back 설정 (Git 커밋 방식)
+  writeBackConfig:
+    method: git
+{{- end }}
