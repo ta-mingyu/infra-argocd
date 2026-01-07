@@ -2,33 +2,38 @@
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
 metadata:
-  name: {{ .Values.imageUpdaterConfig.name | default "auto-image-updater" }}
+  name: {{ .Values.imageUpdaterConfig.name | default "edge-client-updater" }}
   namespace: argocd
   labels:
     {{- include "argocd-wrapper.labels" . | nindent 4 }}
 spec:
-  # 1. 대상 ArgoCD Application 선택
+  # 1. 대상 ArgoCD Application 선택 규칙
   applicationRefs:
     - namePattern: {{ .Values.imageUpdaterConfig.targetAppName | quote }}
-      # [수정] images는 applicationRefs의 하위 항목이어야 합니다.
-      images:
-        {{- range .Values.imageUpdaterConfig.managedImages }}
-        - imageName: {{ .name | quote }}
-          alias: {{ .alias | quote }}
-          # [수정] updateStrategy는 commonUpdateSettings 하위에 위치해야 합니다.
-          commonUpdateSettings:
-            updateStrategy: {{ .updateStrategy | default "digest" | quote }}
-          # Helm 값 파일 수정 타겟 지정
-          manifestTargets:
-            helm:
-              name: {{ .imageNameKey | quote }}
-              tag: {{ .imageTagKey | quote }}
-        {{- end }}
-  
-  # 2. 감시 대상 네임스페이스
-  namespace: argocd
 
-  # 3. Write-Back 설정 (Git 커밋 방식)
+  # 2. [핵심 수정] 전역 시크릿 설정 강제 주입
+  # 로그의 "invalid secret definition" 에러를 해결하기 위해 'secret:' 접두어를 포함한 경로를 명시합니다.
+  commonUpdateSettings:
+    pullSecret: "secret:argocd/argocd-image-updater-secret"
+    updateStrategy: "digest" # 기본 전략 설정
+
+  # 3. 관리 대상 네임스페이스 및 이미지 리스트
+  namespace: argocd
+  images:
+    {{- range .Values.imageUpdaterConfig.managedImages }}
+    - imageName: {{ .name | quote }}
+      alias: {{ .alias | quote }}
+      # 개별 이미지별 전략 (없으면 전역 설정 따름)
+      commonUpdateSettings:
+        updateStrategy: {{ .updateStrategy | default "digest" | quote }}
+      # Helm 값 파일 수정 타겟 지정
+      manifestTargets:
+        helm:
+          name: {{ .imageNameKey | quote }}
+          tag: {{ .imageTagKey | quote }}
+    {{- end }}
+  
+  # 4. Write-Back 설정 (Git 커밋 방식)
   writeBackConfig:
     method: git
 {{- end }}
