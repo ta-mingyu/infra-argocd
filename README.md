@@ -1,87 +1,99 @@
 # ArgoCD Helm Chart (Wrapper)
 
-이 차트는 공식 [ArgoCD Helm Chart](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd)를 감싸는(Wrapper) 차트입니다.
-Kubernetes 환경에 ArgoCD를 배포하기 위해 사용됩니다.
+이 차트는 공식 [ArgoCD Helm Chart](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd)를 감싸는(Wrapper) 차트입니다. 사설 Harbor 레지스트리와 연동하여 **ArgoCD Image Updater(Operator 모드)**를 통한 자동 이미지 업데이트 기능을 제공합니다.
 
-## 전제 조건 (Prerequisites)
+## 1. 전제 조건 (Prerequisites)
 
-- Kubernetes 1.19+
-- Helm 3.2.0+
+- **Kubernetes**: 1.19+
+- **Helm**: 3.2.0+
+- **Harbor**: 사설 레지스트리 (`10.175.232.21:31030`)
+- **Git Repository**: 이미지 업데이트 내역을 기록(Write-Back)할 저장소
 
-## 설치 방법 (Installation)
+## 2. 시크릿 생성 (Essential Secrets)
 
-1. **저장소 의존성 업데이트**
-   차트를 설치하기 전에 의존성을 다운로드해야 합니다.
-   ```bash
-   helm dependency update
-   ```
-
-2. **차트 설치**
-   `argocd` 네임스페이스를 생성하고 차트를 설치합니다.
-   ```bash
-   kubectl create namespace argocd
-   helm upgrade --install argocd . -n argocd -f values.yaml
-   ```
-
-## 초기 접속 정보 (Initial Login)
-
-- **Username**: `admin`
-- **Password**: 아래 명령어로 초기 비밀번호를 확인할 수 있습니다.
-  ```bash
-  kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-  ```
-
-## 설정 (Configuration)
-
-`values.yaml` 파일을 수정하여 ArgoCD 설정을 변경할 수 있습니다.
-주요 설정 항목은 다음과 같습니다.
-
-| Parameter | Description | Default |
-|-----------|-------------|---------|
-| `argo-cd.server.service.type` | ArgoCD Server 서비스 타입 | `NodePort` |
-| `argo-cd.server.service.nodePortHttps` | ArgoCD Server NodePort 포트 | `31020` |
-| `argo-cd.server.ingress.enabled` | Ingress 활성화 여부 | `false` |
-| `argo-cd.redis.enabled` | 내장 Redis 사용 여부 | `true` |
-
-더 자세한 설정은 공식 [ArgoCD Helm Chart values](https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml)를 참고하세요.
-
-## ArgoCD Image Updater 통합 (Integration)
-
-이 차트는 `argocd-image-updater`를 포함하여 Harbor 레지스트리와의 연동을 통한 자동 이미지 업데이트를 지원합니다.
-
-### 1. 전제 조건 (Prerequisites)
-- Harbor 레지스트리 계정 (Robot Account 권장)
-- Git 저장소 접근 토큰 (Write-Back 기능을 위해 필요)
-
-### 2. Secret 생성 (Secret Creation)
-Image Updater가 Harbor 및 Git에 접근하기 위해 필요한 Secret을 생성해야 합니다.
+Image Updater가 Harbor에서 이미지를 조회하고 Git에 커밋하기 위해 필요한 인증 정보를 생성합니다. **반드시 `username`, `password`, `git-token` 키를 각각 분리하여 생성해야 합니다.**
 
 ```bash
 # 네임스페이스 변수 설정
 ARGOCD_NAMESPACE="argocd"
 
-# Secret 생성
+# 기존 시크릿 삭제 (중복 방지)
+kubectl delete secret argocd-image-updater-secret -n $ARGOCD_NAMESPACE --ignore-not-found
+
+# 신규 시크릿 생성
 kubectl create secret generic argocd-image-updater-secret \
   --namespace $ARGOCD_NAMESPACE \
-  --from-literal=harbor-creds='username=<HARBOR_USERNAME>,password=<HARBOR_PASSWORD>' \
-  --from-literal='<GIT_ACCESS_TOKEN>' \
-  --dry-run=client -o yaml | kubectl apply -f -
-```
-> **주의**: `<HARBOR_USERNAME>`, `<HARBOR_PASSWORD>`, `<GIT_ACCESS_TOKEN>` 부분은 실제 값으로 변경해서 실행해야 합니다.
-
-### 3. 사용 방법 (Usage)
-ArgoCD Application 리소스에 다음 주석(Annotation)을 추가하여 자동 업데이트를 활성화합니다.
-
-```yaml
-metadata:
-  annotations:
-    argocd-image-updater.argoproj.io/image-list: <APP_NAME>=<HARBOR_URL>/<IMAGE_NAME>
-    argocd-image-updater.argoproj.io/write-back-method: git
+  --from-literal=username='<HARBOR_USERNAME>' \
+  --from-literal=password='<HARBOR_PASSWORD>' \
+  --from-literal=git-token='<GIT_ACCESS_TOKEN>'
 ```
 
-## 제거 방법 (Uninstallation)
+## 3. 설치 및 배포 (Installation)
+
+### 저장소 의존성 업데이트
 
 ```bash
-helm uninstall argocd -n argocd
-kubectl delete namespace argocd
+helm dependency update
 ```
+
+차트 설치 argocd 네임스페이스에 통합된 values.yaml 설정을 적용하여 설치합니다.
+
+```bash
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+helm upgrade --install argocd . -n argocd -f values.yaml
+```
+
+### 자동 이미지 업데이트 설정 (CRD 방식)
+현재 시스템은 Operator 모드로 동작하므로, ArgoCD Application 주석(Annotation) 대신 ImageUpdater 커스텀 리소스를 통해 자동화를 관리합니다.
+
+ImageUpdater 리소스 예시 (Umbrella Chart 대응)
+latest 태그 환경에서는 이미지의 SHA 값이 변경될 때 업데이트를 감지하는 digest 전략이 필수입니다.
+
+```
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: edge-client-updater
+  namespace: argocd
+spec:
+  applicationRefs:
+    - namePattern: "edge-client" # ArgoCD Application 이름
+  namespace: argocd
+  writeBackConfig:
+    method: git
+  images:
+    - imageName: "10.175.232.21:31030/edge-client/svc-auth-prod"
+      alias: "svc-auth"
+      updateStrategy: "digest"
+      manifestTargets:
+        helm:
+          name: "svc-auth.image.repository"
+          tag: "svc-auth.image.tag"
+    - imageName: "10.175.232.21:31030/edge-client/cm-config-prod"
+      alias: "cm-config"
+      updateStrategy: "digest"
+      manifestTargets:
+        helm:
+          name: "cm-config.image.repository"
+          tag: "cm-config.image.tag"
+```
+
+### 주요 설정 (values.yaml)
+values.yaml 내 argocd-image-updater 섹션에서 레지스트리 통신 및 인증 방식을 정의합니다.
+
+|Parameter|Description|Default|
+|---|---|---|
+|config.registries[0].insecure|사설 인증서 검증 무시 여부|true|
+|config.registries[0].credentials|인증 시크릿 경로 (secret:argocd/이름)|필수|
+|extraArgs|--argocd-namespace=argocd 등 실행 인자|필수|
+
+### 트러블슈팅 (Troubleshooting)
+x509: certificate signed by unknown authority
+원인: 사설 Harbor의 SSL 인증서를 신뢰하지 못함.
+
+해결: values.yaml의 레지스트리 설정에 insecure: true를 확인하고 Pod를 재시작하십시오.
+
+invalid credential spec
+원인: 시크릿 내 데이터 키(username, password)가 분리되어 있지 않음.
+
+해결: 2. 시크릿 생성 섹션 가이드에 따라 키를 분리하여 시크릿을 재생성하십시오.
