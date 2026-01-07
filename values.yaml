@@ -65,16 +65,9 @@ argocd-image-updater:
     - --registries-conf-path=/app/config/registries.conf # 레지스트리 설정 파일 경로 지정
     - --git-commit-user=deployer # Git 커밋 사용자 이름
     - --git-commit-email=deployer@niceinfra.co.kr # Git 커밋 사용자 이메일
+    - --loglevel=debug # 디버그 로그 활성화
 
   config:
-    # ArgoCD 서버 주소 (Cluster 내부 통신)
-    # argocd-server 서비스 이름이 'argocd-server'이고 같은 네임스페이스인 경우
-    argocd:
-      grpcWeb: true
-      serverAddr: "argocd-server"
-      insecure: true # 내부 통신이므로 insecure 허용 (필요시 TLS 설정 가능)
-      plaintext: true
-  
     # 레지스트리 설정 (registries.conf 생성)
     registries:
       - name: harbor # 레지스트리 이름 (Annotation에서 사용)
@@ -93,10 +86,17 @@ argocd-image-updater:
         #!/bin/sh
         echo "$GIT_TOKEN"
         
-  # 환경 변수 설정 (Secret에서 값 주입)
+  # 환경 변수 설정 (Secret에서 값 주입 및 ArgoCD 연결 설정)
   env:
     - name: GIT_TOKEN
       valueFrom:
         secretKeyRef:
           name: argocd-image-updater-secret
           key: git-token
+    # ArgoCD 서버 연결 정보 (환경 변수로 강제 설정)
+    - name: ARGOCD_SERVER
+      value: "argocd-server.argocd.svc:443"
+    - name: ARGOCD_GRPC_WEB
+      value: "true"
+    - name: ARGOCD_INSECURE
+      value: "true"
