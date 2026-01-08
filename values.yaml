@@ -67,7 +67,7 @@ argocd-image-updater:
         prefix: "10.175.232.21:31030"
         api_url: "https://10.175.232.21:31030" # prefix가 있으면 자동 유추됩니다. insecure 적용을 위해 제거 권장.
         insecure: true
-        credentials: "secret:argocd/argocd-image-updater-secret:harbor-creds"
+        credentials: "secret:argocd/argocd-image-updater-secret#harbor-creds"
         default: true
   # Git 자격 증명 설정
   authScripts:
