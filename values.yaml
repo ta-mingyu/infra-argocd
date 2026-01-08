@@ -58,7 +58,7 @@ argo-cd:
 
 # ArgoCD Image Updater 설정
 argocd-image-updater:
-  enabled: true
+  enabled: false
   
   # 1. 레지스트리 설정 (ConfigMap 생성용)
   config:

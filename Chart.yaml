@@ -9,6 +9,6 @@ dependencies:
   - name: argo-cd
     version: "9.2.4" # Check for latest stable version compatible with desired ArgoCD version
     repository: "https://argoproj.github.io/argo-helm"
-  - name: argocd-image-updater
-    version: "1.0.2"
-    repository: "https://argoproj.github.io/argo-helm"
+  # - name: argocd-image-updater
+  #   version: "1.0.2"
+  #   repository: "https://argoproj.github.io/argo-helm"
