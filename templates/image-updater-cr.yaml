@@ -25,6 +25,7 @@ spec:
           # 개별 이미지별 설정 (필요 시)
           commonUpdateSettings:
             updateStrategy: {{ .updateStrategy | default "digest" | quote }}
+            allowTags: {{ .allowTags | default "regexp:^latest$" | quote }}
           manifestTargets:
             helm:
               name: {{ .imageNameKey | quote }}
