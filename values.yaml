@@ -104,11 +104,13 @@ imageUpdaterConfig:
     - name: 10.175.232.21:31030/edge-client/cm-config-prod
       alias: cm-config
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: cm-config.image.repository
       imageTagKey: cm-config.image.tag
     - name: 10.175.232.21:31030/edge-client/cm-apigateway-prod
       alias: cm-apigateway
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: cm-apigateway.image.repository
       imageTagKey: cm-apigateway.image.tag
 
@@ -116,6 +118,7 @@ imageUpdaterConfig:
     - name: 10.175.232.21:31030/edge-client/ext-webdis-prod
       alias: ext-webdis
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: ext-webdis.image.repository
       imageTagKey: ext-webdis.image.tag
 
@@ -123,26 +126,31 @@ imageUpdaterConfig:
     - name: 10.175.232.21:31030/edge-client/mid-discounts-prod
       alias: mid-discounts
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: mid-discounts.image.repository
       imageTagKey: mid-discounts.image.tag
     - name: 10.175.232.21:31030/edge-client/mid-machines-prod
       alias: mid-machines
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: mid-machines.image.repository
       imageTagKey: mid-machines.image.tag
     - name: 10.175.232.21:31030/edge-client/mid-parkinglots-prod
       alias: mid-parkinglots
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: mid-parkinglots.image.repository
       imageTagKey: mid-parkinglots.image.tag
     - name: 10.175.232.21:31030/edge-client/mid-parkings-prod
       alias: mid-parkings
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: mid-parkings.image.repository
       imageTagKey: mid-parkings.image.tag
     - name: 10.175.232.21:31030/edge-client/mid-regulars-prod
       alias: mid-regulars
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: mid-regulars.image.repository
       imageTagKey: mid-regulars.image.tag
 
@@ -150,61 +158,73 @@ imageUpdaterConfig:
     - name: 10.175.232.21:31030/edge-client/svc-auth-prod
       alias: svc-auth
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-auth.image.repository
       imageTagKey: svc-auth.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-bill-prod
       alias: svc-bill
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-bill.image.repository
       imageTagKey: svc-bill.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-code-prod
       alias: svc-code
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-code.image.repository
       imageTagKey: svc-code.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-discount-prod
       alias: svc-discount
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-discount.image.repository
       imageTagKey: svc-discount.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-machine-prod
       alias: svc-machine
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-machine.image.repository
       imageTagKey: svc-machine.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-park-prod
       alias: svc-park
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-park.image.repository
       imageTagKey: svc-park.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-product-prod
       alias: svc-product
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-product.image.repository
       imageTagKey: svc-product.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-ticket-prod
       alias: svc-ticket
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-ticket.image.repository
       imageTagKey: svc-ticket.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-user-prod
       alias: svc-user
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-user.image.repository
       imageTagKey: svc-user.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-usergrp-prod
       alias: svc-usergrp
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-usergrp.image.repository
       imageTagKey: svc-usergrp.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-usermng-prod
       alias: svc-usermng
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-usermng.image.repository
       imageTagKey: svc-usermng.image.tag
     - name: 10.175.232.21:31030/edge-client/svc-webdis-prod
       alias: svc-webdis
       updateStrategy: digest
+      allowTags: regexp:^latest$
       imageNameKey: svc-webdis.image.repository
       imageTagKey: svc-webdis.image.tag
   
