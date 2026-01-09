@@ -89,8 +89,9 @@ argocd-image-updater:
     - --registries-conf-path=/app/config/registries.conf
     - --git-commit-user=deployer
     - --git-commit-email=deployer@niceinfra.co.kr
-    - --loglevel=debug
+    - --loglevel=warn
     - --argocd-namespace=argocd
+    - --interval=10m
 
   # 2. [신규] ImageUpdater CRD 생성 설정 (templates/image-updater-cr.yaml에서 사용)
   # 이 설정을 통해 'Annotation' 없이 중앙에서 이미지 업데이트 규칙을 관리합니다.
