@@ -69,6 +69,12 @@ argocd-image-updater:
         insecure: true
         credentials: "secret:argocd/argocd-image-updater-secret#harbor-creds"
         default: true
+      - name: docker Hub
+        prefix: "docker.io"
+        api_url: "https://registry-1.docker.io"
+        defaultns: library
+        default: true
+        credentials: "secret:argocd/argocd-image-updater-secret#dockerhub-creds"
   # Git 자격 증명 설정
   authScripts:
     enabled: true
