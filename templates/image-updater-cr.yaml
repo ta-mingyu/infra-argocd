@@ -1,11 +1,13 @@
-{{- if .Values.imageUpdaterConfig.enabled }}
+{{- range .Values.imageUpdaterConfigs }}
+{{- if .enabled }}
+---
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
 metadata:
-  name: {{ .Values.imageUpdaterConfig.name | default "edge-client-updater" }}
+  name: {{ .name | default "edge-client-updater" }}
   namespace: argocd
   labels:
-    {{- include "argocd-wrapper.labels" . | nindent 4 }}
+    {{- include "argocd-wrapper.labels" $ | nindent 4 }}
 spec:
   # 1. 관리 대상 네임스페이스
   namespace: argocd
@@ -16,10 +18,10 @@ spec:
 
   # 3. 대상 ArgoCD Application 및 이미지 리스트 (구조 교정)
   applicationRefs:
-    - namePattern: {{ .Values.imageUpdaterConfig.targetAppName | quote }}
+    - namePattern: {{ .targetAppName | quote }}
       # [필수] images는 반드시 applicationRefs 하위에 있어야 합니다.
       images:
-        {{- range .Values.imageUpdaterConfig.managedImages }}
+        {{- range .managedImages }}
         - imageName: {{ .name | quote }}
           alias: {{ .alias | quote }}
           # 개별 이미지별 설정 (필요 시)
@@ -35,4 +37,5 @@ spec:
   # 4. Write-Back 설정
   writeBackConfig:
     method: git
+{{- end }}
 {{- end }}
