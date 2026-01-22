@@ -252,7 +252,7 @@ imageUpdaterConfigs:
 
 
   - enabled: true
-    name: edge-client-updater
+    name: edge-front-updater
     targetAppName: "edge-front"
 
     managedImages:
