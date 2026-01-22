@@ -68,12 +68,11 @@ argocd-image-updater:
         api_url: "https://10.175.232.21:31030" # prefix가 있으면 자동 유추됩니다. insecure 적용을 위해 제거 권장.
         insecure: true
         credentials: "secret:argocd/argocd-image-updater-secret#harbor-creds"
-#        default: true
+        default: true
       - name: dockerHub
         prefix: "docker.io"
         api_url: "https://registry-1.docker.io"
-        defaultns: library
-        default: true
+#        default: true
         credentials: "secret:argocd/argocd-image-updater-secret#dockerhub-creds"
   # Git 자격 증명 설정
   authScripts:
@@ -242,7 +241,7 @@ imageUpdaterConfigs:
     managedImages:
       # --- 1. SiteDC Backend ---
       # 설명: release 태그를 바라보되, Digest가 변경되면 업데이트함
-      - name: niceinfra/sitedc-backend:release
+      - name: docker.io/niceinfra/sitedc-backend:release
         alias: sitedc-backend
         updateStrategy: digest
         allowTags: regexp:^latest
@@ -250,7 +249,7 @@ imageUpdaterConfigs:
         imageTagKey: sitedc-backend.image.tag
 
       # --- 2. SiteDC Frontend ---
-      - name: niceinfra/sitedc-frontend:release
+      - name: docker.io/niceinfra/sitedc-frontend:release
         alias: sitedc-frontend
         updateStrategy: digest
         allowTags: regexp:^latest
