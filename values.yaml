@@ -107,12 +107,6 @@ imageUpdaterConfigs:
     
     managedImages:
       # --- 1. CM Module ---
-      - name: 10.175.232.21:31030/edge-client/cm-config-prod:latest
-        alias: cm-config
-        updateStrategy: digest
-        allowTags: regexp:^latest$
-        imageNameKey: cm-config.image.repository
-        imageTagKey: cm-config.image.tag
       - name: 10.175.232.21:31030/edge-client/cm-apigateway-prod:latest
         alias: cm-apigateway
         updateStrategy: digest
@@ -244,7 +238,7 @@ imageUpdaterConfigs:
       - name: docker.io/niceinfra/sitedc-backend:release
         alias: sitedc-backend
         updateStrategy: digest
-        allowTags: regexp:^latest
+        allowTags: regexp:^release$
         imageNameKey: sitedc-backend.image.repository
         imageTagKey: sitedc-backend.image.tag
 
@@ -252,7 +246,20 @@ imageUpdaterConfigs:
       - name: docker.io/niceinfra/sitedc-frontend:release
         alias: sitedc-frontend
         updateStrategy: digest
-        allowTags: regexp:^latest
+        allowTags: regexp:^release$
         imageNameKey: sitedc-frontend.image.repository
         imageTagKey: sitedc-frontend.image.tag
-  
+
+
+  - enabled: true
+    name: edge-client-updater
+    targetAppName: "edge-front"
+
+    managedImages:
+      - name: 10.175.232.21:31030/edge-client/fre-management-prod:latest
+        alias: fre-management-prod
+        updateStrategy: digest
+        allowTags: regexp:^latest$
+        imageNameKey: fre-management-prod.image.repository
+        imageTagKey: fre-management-prod.image.tag
+
